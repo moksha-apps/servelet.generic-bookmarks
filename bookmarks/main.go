@@ -9,10 +9,10 @@ import (
 func init() {
 	// Foreign keys are off by default and the pragma does nothing inside a migration step.
 	if _, err := servelet.DB().Exec("PRAGMA foreign_keys = ON"); err != nil {
-		panic(err)
+		panic("could not enable bookmark constraints")
 	}
 	if err := servelet.Migrate(schemaV1, schemaV2); err != nil {
-		panic(err)
+		panic("could not initialize bookmark storage")
 	}
 	servelet.OnErase(eraseOwner)
 	mux := http.NewServeMux()

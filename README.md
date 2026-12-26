@@ -6,6 +6,8 @@ An Android applet can save a story, file it in several folders and find it later
 
 ## Check the service
 
+Review the pinned source and its dependencies before running the service. Both the check and the local runner execute trusted code in Node without a time limit. The check discards its database. The local runner keeps it between runs. Neither supplies an applet caller, so check ownership in the applet separately.
+
 Install Go, Node.js and npm. From this repository root, check the service with the published Moksha 0.12.0 CLI.
 
 ```sh
