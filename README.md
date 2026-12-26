@@ -6,17 +6,19 @@ An Android applet can save a story, file it in several folders and find it later
 
 ## Check the service
 
-Install Go and prepare a [Moksha checkout](https://github.com/nirvanacp/moksha) with its local build tools. Point `MOKSHA_HOME` at that checkout. From this repository root run
+Install Go, Node.js and npm. From this repository root, check the service with the published Moksha 0.12.0 CLI.
 
 ```sh
-node "$MOKSHA_HOME/cli/moksha/bin/moksha.mjs" servelet check bookmarks
+npm exec --yes --package=@nirvanacp/cli@0.12.0 -- moksha servelet check bookmarks
 ```
 
-The CLI supplies the Go SDK, builds `bookmarks/dist/servelet.wasm` and exercises [the request fixtures](bookmarks/checks.json). Use a disposable database. Keep the generated module out of Git.
+For a local platform build, set `MOKSHA_HOME` to a prepared [Moksha checkout](https://github.com/nirvanacp/moksha) at the same version and run `node "$MOKSHA_HOME/cli/moksha/bin/moksha.mjs" servelet check bookmarks`.
+
+The CLI supplies the Go SDK through a generated Go workspace. Leave the SDK out of `go.mod`. The check builds `bookmarks/dist/servelet.wasm` and exercises [the request fixtures](bookmarks/checks.json). Use a disposable database. Keep the generated module out of Git.
 
 ## How an applet uses it
 
-1. Pin a clean checkout of this repository in the consuming build. Set MOKSHA_HOME to the matching local platform checkout. Run the check above from this repository.
+1. Pin a clean checkout of this repository in the consuming build. Use the same CLI version for the check and the consuming build.
 2. Declare the services capability and a service ID such as `library` in moksha.json. Package the checked bookmarks/dist/servelet.wasm as `moksha-services/library.wasm` in the Android assets. Write its SHA-256 digest to `moksha-services/library.wasm.sha256` as 64 lowercase hexadecimal characters without a newline. Verify both packaged files.
 3. Pick a namespace for the library and send requests under `/v1/namespaces/<namespace>/` using the service's `request` operation.
 
