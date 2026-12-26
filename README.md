@@ -1,8 +1,18 @@
-# Bookmark servelets
+# Generic bookmarks
 
-This repository is a servelets directory. It holds one servelet, `bookmarks/`: a folder-based bookmark store that any applet can use. Servelet code for anything other than bookmarks belongs in the repository of the applet that needs it, not here.
+An Android applet can save a story, file it in several folders and find it later while offline. This Go servelet runs as WebAssembly inside the applet. It stores data in local SQLite and needs no network service.
 
-The routes, record shapes, limits and schema are in [bookmarks/README.md](bookmarks/README.md). Check it with `node "$MOKSHA_HOME/cli/moksha/bin/moksha.mjs" servelet check bookmarks`. The build plan was [.specs/plan-bookmarks-servelet.md](.specs/plan-bookmarks-servelet.md).
+[Routes and data model](bookmarks/README.md) · [Implementation notes](.specs/plan-bookmarks-servelet.md)
+
+## Check the service
+
+Install Go and prepare a [Moksha checkout](https://github.com/nirvanacp/moksha) with its local build tools. Point `MOKSHA_HOME` at that checkout. From this repository root run
+
+```sh
+node "$MOKSHA_HOME/cli/moksha/bin/moksha.mjs" servelet check bookmarks
+```
+
+The CLI supplies the Go SDK, builds `bookmarks/dist/servelet.wasm` and exercises [the request fixtures](bookmarks/checks.json). Use a disposable database. Keep the generated module out of Git.
 
 ## How an applet uses it
 
@@ -18,10 +28,13 @@ The host supplies the caller ID. Inside a database, a namespace owned by another
 
 A namespace is one library: its folders, its bookmarks and nothing else. Nothing crosses a namespace: a folder id, an item id and a folder name are unique only inside their namespace.
 
-| Applet | Namespace id | Label |
+| Example | Namespace | Use |
 | --- | --- | --- |
-| X | `x:<handle in lower case>`, for example `x:hacklet` | `X (@Hacklet)` |
-| Hacker News | `hn` | `Hacker News` |
-| A later applet | Its own prefix, for example `reddit` or `reddit:<user>` | Its name |
+| Single library | `reading` | One list of saved stories |
+| Per account | `reading:sample` | One reader's folders and notes |
 
-To add an applet: choose a prefix nobody uses, add a row above, and call `PUT /v1/namespaces/<id>` once before the first request. A prefix another applet already owns answers `409 NAMESPACE_TAKEN`. No servelet change is needed, because the servelet never reads a snapshot.
+Choose a stable namespace and call `PUT /v1/namespaces/<id>` before storing the first item. Keep account ownership in the calling applet. A change of display name must never hand a library to somebody else. The store treats the supplied snapshot as opaque JSON.
+
+## Contributing
+
+Start with [the contribution guide](CONTRIBUTING.md). See [project instructions](AGENTS.md) for local conventions and [open follow-ups](TODO.md) for work that still needs verification.
